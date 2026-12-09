@@ -2,6 +2,8 @@
 
 **Note tes dépenses de voyage sur place, même sans réseau, et sache chaque jour combien il te reste à dépenser.**
 
+**Démo : https://carnet-voyage.onrender.com** (sur le téléphone : « Ajouter à l'écran d'accueil » pour l'installer comme une appli).
+
 Application web installable sur le téléphone (PWA), pensée pour les voyages à petit budget dans des pays où le réseau
 manque et où l'on paie en espèces dans la monnaie locale — par exemple une semaine à Madagascar en ariary avec un budget
 en livres turques.
