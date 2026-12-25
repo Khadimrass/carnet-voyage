@@ -99,7 +99,7 @@ export function TodayScreen({ trip, expenses, summary: s, today, rates = null, o
           <p className="card__value">{money(s.phase === "during" ? (s.perDayFromNow ?? s.dailyPlanned) : s.dailyPlanned, cur)}</p>
           {s.phase === "during" && margin != null && Math.abs(margin) >= 1 && (
             <p className={`card__note card__note--strong ${margin < 0 ? "is-over" : "is-under"}`}>
-              {margin > 0 ? `${plain(margin)} de plus que prévu : tu as de la marge` : `${plain(-margin)} de moins que prévu : ralentis un peu`}
+              {margin > 0 ? `${plain(margin)} de plus que prévu\u00a0: tu as de la marge` : `${plain(-margin)} de moins que prévu\u00a0: ralentis un peu`}
             </p>
           )}
           {s.phase === "during" && s.perDayFromNow == null && <p className="card__note">Dernier jour du voyage.</p>}
