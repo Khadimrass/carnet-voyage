@@ -32,11 +32,11 @@ export function ExpensesScreen({ trip, expenses, onEdit }: Props) {
 
       {used.length > 1 && (
         <div className="chips" role="group" aria-label="Filtrer par catégorie">
-          <button type="button" className={`chip-btn ${filter == null ? "is-on" : ""}`} aria-pressed={filter == null} onClick={() => setFilter(null)}>
+          <button type="button" className={`act chip-btn ${filter == null ? "is-on" : ""}`} aria-pressed={filter == null} onClick={() => setFilter(null)}>
             Tout
           </button>
           {used.map((c) => (
-            <button key={c.id} type="button" className={`chip-btn ${filter === c.id ? "is-on" : ""}`} aria-pressed={filter === c.id} onClick={() => setFilter(c.id)}>
+            <button key={c.id} type="button" className={`act chip-btn ${filter === c.id ? "is-on" : ""}`} aria-pressed={filter === c.id} onClick={() => setFilter(c.id)}>
               {c.short}
             </button>
           ))}
@@ -55,7 +55,7 @@ export function ExpensesScreen({ trip, expenses, onEdit }: Props) {
             </h2>
             <div className="panel">
               {items.map((e) => (
-                <button key={e.id} type="button" className="row" data-expense={e.id} onClick={() => onEdit(e)}>
+                <button key={e.id} type="button" className="act row" data-expense={e.id} onClick={() => onEdit(e)}>
                   <span className={`tile tile--${categoryOf(e.category).tone}`}>
                     <Icon name={e.category} size={20} />
                   </span>

@@ -3,8 +3,9 @@ import { todayString } from "../budget";
 import { CATEGORIES } from "../categories";
 import { availableCurrencies, rateBetween } from "../currency";
 import { db } from "../db";
-import { money, plain, shortDay } from "../format";
+import { currencyName, money, plain, shortDay } from "../format";
 import { Icon } from "../icons";
+import { Menu } from "./Menu";
 import type { ToastData } from "./Toast";
 import type { CategoryId, Expense, Payment, RatesTable, Trip } from "../types";
 
@@ -111,6 +112,7 @@ export function ExpenseForm({ trip, rates, existing, onDone }: Props) {
   };
 
   const quick = Array.from(new Set([trip.localCurrency, trip.homeCurrency]));
+  const others = useMemo(() => currencies.filter((c) => c !== trip.localCurrency && c !== trip.homeCurrency).map((c) => ({ value: c, label: c, detail: currencyName(c) })), [currencies, trip]);
   const title = existing ? "Modifier la dépense" : scan ? "Ticket lu" : "Nouvelle dépense";
   const cta = existing ? "Enregistrer" : scan && value > 0 ? `Ajouter ${plain(value)} ${currency}` : "Ajouter la dépense";
 
@@ -127,7 +129,7 @@ export function ExpenseForm({ trip, rates, existing, onDone }: Props) {
       <div className="screen__body">
         {!existing && !scan && (
           <>
-            <button type="button" className="scan-card" onClick={() => fileRef.current?.click()} disabled={ocr != null}>
+            <button type="button" className="act scan-card" onClick={() => fileRef.current?.click()} disabled={ocr != null}>
               <span className="scan-card__icon">
                 <Icon name="camera" size={26} />
               </span>
@@ -135,6 +137,7 @@ export function ExpenseForm({ trip, rates, existing, onDone }: Props) {
                 <span className="scan-card__title">{ocr ? `${ocr.step}… ${Math.round(ocr.progress * 100)} %` : "Scanner un ticket"}</span>
                 <span className="scan-card__sub">Le montant, la date et le commerce se remplissent seuls</span>
               </span>
+              {ocr && <span className="scan-card__fill" style={{ transform: `scaleX(${ocr.progress})` }} />}
             </button>
             <p className="divider">ou saisis le montant</p>
           </>
@@ -211,18 +214,19 @@ export function ExpenseForm({ trip, rates, existing, onDone }: Props) {
           <div className="amount__row">
             <div className="seg" role="group" aria-label="Devise">
               {quick.map((c) => (
-                <button key={c} type="button" className={`seg__btn ${currency === c ? "is-on" : ""}`} aria-pressed={currency === c} onClick={() => setCurrency(c)}>
+                <button key={c} type="button" className={`act seg__btn ${currency === c ? "is-on" : ""}`} aria-pressed={currency === c} onClick={() => setCurrency(c)}>
                   {c}
                 </button>
               ))}
-              <select className={`seg__select ${quick.includes(currency) ? "" : "is-on"}`} value={quick.includes(currency) ? "" : currency} onChange={(e) => e.target.value && setCurrency(e.target.value)} aria-label="Autre devise">
-                <option value="">Autre</option>
-                {currencies
-                  .filter((c) => !quick.includes(c))
-                  .map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-              </select>
+              <Menu
+                label="Autre devise"
+                search="Chercher une monnaie"
+                empty="Autre"
+                className={quick.includes(currency) ? "" : "is-on"}
+                value={quick.includes(currency) ? "" : currency}
+                choices={others}
+                onChange={setCurrency}
+              />
             </div>
             <span className="amount__home" id="amount-home">
               {currency !== trip.homeCurrency ? `≈ ${inHome != null ? money(inHome, trip.homeCurrency) : `0 ${trip.homeCurrency}`}` : ""}
@@ -242,7 +246,7 @@ export function ExpenseForm({ trip, rates, existing, onDone }: Props) {
         <fieldset className="cats">
           <legend className="sr-only">Catégorie</legend>
           {CATEGORIES.map((c) => (
-            <label key={c.id} className={`cat ${category === c.id ? "is-on" : ""}`}>
+            <label key={c.id} className={`act cat ${category === c.id ? "is-on" : ""}`}>
               <input type="radio" name="category" value={c.id} checked={category === c.id} onChange={() => setCategory(c.id)} />
               <span className={`tile tile--${c.tone}`}>
                 <Icon name={c.id} size={20} />
@@ -255,12 +259,12 @@ export function ExpenseForm({ trip, rates, existing, onDone }: Props) {
         <div className="pay-row">
           <div className="seg seg--grow" role="group" aria-label="Paiement">
             {(["cash", "card"] as Payment[]).map((p) => (
-              <button key={p} type="button" className={`seg__btn ${payment === p ? "is-on" : ""}`} aria-pressed={payment === p} onClick={() => setPayment(p)}>
+              <button key={p} type="button" className={`act seg__btn ${payment === p ? "is-on" : ""}`} aria-pressed={payment === p} onClick={() => setPayment(p)}>
                 {p === "cash" ? "Espèces" : "Carte"}
               </button>
             ))}
           </div>
-          <label className="pill">
+          <label className="act pill">
             <Icon name="cal" size={18} />
             <span>{date === todayString() ? "Aujourd'hui" : shortDay(date)}</span>
             <input type="date" aria-label="Date" value={date} min={trip.startDate} max={trip.endDate} onChange={(e) => e.target.value && setDate(e.target.value)} />
@@ -285,7 +289,7 @@ export function ExpenseForm({ trip, rates, existing, onDone }: Props) {
       </div>
 
       <div className="cta">
-        <button className="btn" disabled={saving}>{cta}</button>
+        <button className="act btn" disabled={saving}>{cta}</button>
       </div>
     </form>
   );

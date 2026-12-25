@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Icon } from "../icons";
+import { DrawnCheck } from "./ActionButton";
 
 export interface ToastData {
   text: string;
@@ -17,13 +17,13 @@ export function Toast({ data, onClose }: { data: ToastData; onClose: () => void 
   return (
     <div className="toast">
       <span className="toast__check">
-        <Icon name="check" size={18} stroke={2.6} />
+        <DrawnCheck />
       </span>
       <span className="toast__text">{data.text}</span>
       {data.undo && (
         <button
           type="button"
-          className="toast__btn"
+          className="act toast__btn"
           onClick={async () => {
             await data.undo!();
             onClose();

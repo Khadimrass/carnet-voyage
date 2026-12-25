@@ -34,10 +34,10 @@ export function ConfirmDialog({ title, text, action, onConfirm, onCancel }: Prop
         </h2>
         <p className="confirm__text">{text}</p>
         <div className="confirm__actions">
-          <button type="button" className="btn btn--soft" onClick={onCancel}>
+          <button type="button" className="act btn btn--soft" onClick={onCancel}>
             Annuler
           </button>
-          <button type="button" className="btn btn--danger" onClick={onConfirm}>
+          <button type="button" className="act btn btn--danger" onClick={onConfirm}>
             {action}
           </button>
         </div>

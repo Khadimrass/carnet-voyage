@@ -4,6 +4,10 @@ import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vite";
 
 export default defineConfig({
+  build: {
+    assetsInlineLimit: 0,
+    rollupOptions: { output: { assetFileNames: (a) => (a.names?.[0]?.endsWith(".svg") ? "assets/drapeaux/[name]-[hash][extname]" : "assets/[name]-[hash][extname]") } },
+  },
   plugins: [
     react(),
     VitePWA({
@@ -26,8 +30,14 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
-        globIgnores: ["ocr/**"],
+        globIgnores: ["ocr/**", "assets/drapeaux/**"],
         runtimeCaching: [
+          {
+            // Drapeaux : gardés hors ligne une fois affichés, pas téléchargés d'avance.
+            urlPattern: ({ url }) => url.pathname.includes("/assets/drapeaux/"),
+            handler: "CacheFirst",
+            options: { cacheName: "drapeaux", expiration: { maxEntries: 260 } },
+          },
           {
             // Modèle de lecture des tickets (Tesseract) : téléchargé une fois, gardé hors ligne.
             urlPattern: ({ url }) => url.pathname.includes("/ocr/"),

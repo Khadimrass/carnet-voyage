@@ -5,12 +5,14 @@ import { db, deleteTrip, setSetting } from "../db";
 import { countryName, currencyName, money, plain } from "../format";
 import { SwapIcon } from "../icons";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { Flag } from "./Flag";
+import { Menu } from "./Menu";
 import { DAILY_PRESETS } from "../presets";
 import type { RatesTable, Trip } from "../types";
 
 const COUNTRIES = Object.keys(COUNTRY_CURRENCY)
-  .map((code) => ({ code, name: countryName(code) }))
-  .sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  .map((code) => ({ value: code, label: countryName(code), keywords: code, icon: <Flag code={code} /> }))
+  .sort((a, b) => a.label.localeCompare(b.label, "fr"));
 
 interface Props {
   initial?: Trip;
@@ -40,7 +42,7 @@ export function TripForm({ initial, rates, welcome, onSaved, onCancel, onDeleted
   const [choice, setChoice] = useState<Choice>(initial || !preset ? "own" : "low");
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const currencies = useMemo(() => availableCurrencies(rates), [rates]);
+  const currencies = useMemo(() => availableCurrencies(rates).map((c) => ({ value: c, label: c, detail: currencyName(c) })), [rates]);
 
   const days = f.startDate && f.endDate && f.endDate >= f.startDate ? tripDays(f) : null;
   const presetTotal = (perDay: number) => {
@@ -52,8 +54,7 @@ export function TripForm({ initial, rates, welcome, onSaved, onCancel, onDeleted
   const budget = choice === "low" ? low : choice === "comfort" ? comfort : Number(f.ownBudget.replace(/\s/g, "").replace(",", "."));
   const marketRate = convert(1, f.homeCurrency, f.localCurrency, rates);
 
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const value = e.target.value;
+  const change = (k: keyof typeof f, value: string) => {
     if (k === "destination") {
       setF({ ...f, destination: value, localCurrency: COUNTRY_CURRENCY[value] ?? f.localCurrency, name: f.name === countryName(f.destination) ? countryName(value) : f.name });
       if (!DAILY_PRESETS[value]) setChoice("own");
@@ -61,6 +62,7 @@ export function TripForm({ initial, rates, welcome, onSaved, onCancel, onDeleted
       setF({ ...f, [k]: value });
     }
   };
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => change(k, e.target.value);
 
   const next = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -126,16 +128,10 @@ export function TripForm({ initial, rates, welcome, onSaved, onCancel, onDeleted
             {welcome && <p className="welcome">Carnet de voyage</p>}
             <h1 className="question">{initial ? "Modifier le voyage" : "Où pars-tu ?"}</h1>
             {welcome && <p className="lede">Note tes dépenses sur place, même sans réseau, et sache chaque jour combien il te reste.</p>}
-            <label className="field">
-              <span>Pays visité</span>
-              <select value={f.destination} onChange={set("destination")}>
-                {COUNTRIES.map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="field">
+              <span aria-hidden="true">Pays visité</span>
+              <Menu label="Pays visité" search="Chercher un pays" value={f.destination} choices={COUNTRIES} onChange={(v) => change("destination", v)} />
+            </div>
             <label className="field">
               <span>Nom du voyage</span>
               <input value={f.name} onChange={set("name")} maxLength={60} />
@@ -150,16 +146,10 @@ export function TripForm({ initial, rates, welcome, onSaved, onCancel, onDeleted
                 <input type="date" value={f.endDate} onChange={set("endDate")} />
               </label>
             </div>
-            <label className="field">
-              <span>Ta monnaie, pour le budget</span>
-              <select value={f.homeCurrency} onChange={set("homeCurrency")}>
-                {currencies.map((c) => (
-                  <option key={c} value={c}>
-                    {c}, {currencyName(c)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="field">
+              <span aria-hidden="true">Ta monnaie, pour le budget</span>
+              <Menu label="Ta monnaie, pour le budget" search="Chercher une monnaie" value={f.homeCurrency} choices={currencies} onChange={(v) => change("homeCurrency", v)} />
+            </div>
             {initial && (
               <button type="button" className="link link--danger" onClick={() => setConfirming(true)}>
                 Supprimer ce voyage
@@ -210,16 +200,10 @@ export function TripForm({ initial, rates, welcome, onSaved, onCancel, onDeleted
           <>
             <h1 className="question">Et sur place ?</h1>
             <p className="lede">La monnaie que tu utiliseras pour payer. Elle est proposée d'après le pays.</p>
-            <label className="field">
-              <span>Monnaie sur place</span>
-              <select value={f.localCurrency} onChange={set("localCurrency")}>
-                {currencies.map((c) => (
-                  <option key={c} value={c}>
-                    {c}, {currencyName(c)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="field">
+              <span aria-hidden="true">Monnaie sur place</span>
+              <Menu label="Monnaie sur place" search="Chercher une monnaie" value={f.localCurrency} choices={currencies} onChange={(v) => change("localCurrency", v)} />
+            </div>
             {f.localCurrency !== f.homeCurrency && (
               <label className="field">
                 <span>
@@ -240,7 +224,7 @@ export function TripForm({ initial, rates, welcome, onSaved, onCancel, onDeleted
       </div>
 
       <div className="cta">
-        <button className="btn">{step < 3 ? "Continuer" : initial ? "Enregistrer" : "Créer le voyage"}</button>
+        <button className="act btn">{step < 3 ? "Continuer" : initial ? "Enregistrer" : "Créer le voyage"}</button>
       </div>
 
       {confirming && initial && (
@@ -258,7 +242,7 @@ export function TripForm({ initial, rates, welcome, onSaved, onCancel, onDeleted
 
 function Option({ on, onPick, title, sub, value }: { on: boolean; onPick: () => void; title: string; sub?: string; value?: string }) {
   return (
-    <button type="button" role="radio" aria-checked={on} className={`option ${on ? "is-on" : ""}`} onClick={onPick}>
+    <button type="button" role="radio" aria-checked={on} className={`act option ${on ? "is-on" : ""}`} onClick={onPick}>
       <span>
         <span className="option__title">{title}</span>
         {sub && <span className="option__sub">{sub}</span>}

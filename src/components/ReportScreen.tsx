@@ -2,6 +2,8 @@ import { daysOfTrip, type Summary, toCsv } from "../budget";
 import { CATEGORIES, categoryOf } from "../categories";
 import { download, money, plain } from "../format";
 import { Icon } from "../icons";
+import { usePhase } from "../usePhase";
+import { ActionButton } from "./ActionButton";
 import type { Expense, Trip } from "../types";
 
 interface Props {
@@ -13,6 +15,7 @@ interface Props {
 
 export function ReportScreen({ trip, expenses, summary: s, today }: Props) {
   const cur = trip.homeCurrency;
+  const [phase, run] = usePhase(2000);
   const days = daysOfTrip(trip);
   const maxDay = Math.max(s.dailyPlanned, ...days.map((d) => s.byDay[d] ?? 0)) * 1.12 || 1;
   const planPct = (s.dailyPlanned / maxDay) * 100;
@@ -109,14 +112,17 @@ export function ReportScreen({ trip, expenses, summary: s, today }: Props) {
       )}
 
       {expenses.length > 0 ? (
-        <button
+        <ActionButton
           type="button"
           className="btn btn--outline"
-          onClick={() => download(`${trip.name.replace(/\W+/g, "-").toLowerCase()}-depenses.csv`, "﻿" + toCsv(trip, expenses, (c) => categoryOf(c).label), "text/csv;charset=utf-8")}
+          phase={phase}
+          busy="Préparation…"
+          done="Fichier prêt"
+          onClick={() => run(async () => download(`${trip.name.replace(/\W+/g, "-").toLowerCase()}-depenses.csv`, "﻿" + toCsv(trip, expenses, (c) => categoryOf(c).label), "text/csv;charset=utf-8"))}
         >
           <Icon name="down" size={20} />
           Exporter pour Excel
-        </button>
+        </ActionButton>
       ) : (
         <p className="empty">Le bilan se remplira au fil de tes dépenses.</p>
       )}

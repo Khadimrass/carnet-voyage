@@ -113,7 +113,7 @@ export default function App() {
         {TABS.slice(0, 2).map(([id, label, icon]) => (
           <TabButton key={id} on={tab === id} label={label} icon={icon} onClick={() => setTab(id)} />
         ))}
-        <button type="button" className="fab" aria-label="Ajouter une dépense" onClick={() => editExpense(null)}>
+        <button type="button" className="act fab" aria-label="Ajouter une dépense" onClick={() => editExpense(null)}>
           <Icon name="plus" size={28} stroke={2.4} />
         </button>
         {TABS.slice(2).map(([id, label, icon]) => (
