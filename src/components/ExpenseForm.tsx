@@ -5,13 +5,15 @@ import { availableCurrencies, rateBetween } from "../currency";
 import { db } from "../db";
 import { money, plain, shortDay } from "../format";
 import { Icon } from "../icons";
+import type { ToastData } from "./Toast";
 import type { CategoryId, Expense, Payment, RatesTable, Trip } from "../types";
 
 interface Props {
   trip: Trip;
   rates: RatesTable | null;
   existing?: Expense | null;
-  onDone: () => void;
+  /** Ferme l'écran ; avec un message, l'action a réussi. */
+  onDone: (toast?: ToastData) => void;
 }
 
 interface Scan {
@@ -36,6 +38,7 @@ export function ExpenseForm({ trip, rates, existing, onDone }: Props) {
   const [ocr, setOcr] = useState<{ progress: number; step: string } | null>(null);
   const [scan, setScan] = useState<Scan | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const currencies = useMemo(() => availableCurrencies(rates), [rates]);
 
@@ -75,6 +78,7 @@ export function ExpenseForm({ trip, rates, existing, onDone }: Props) {
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     if (!(value > 0)) return setError("Indique un montant.");
     if (rate == null) return setError(`Indique le taux : combien de ${currency} pour 1 ${trip.homeCurrency} ?`);
     const expense: Expense = {
@@ -90,15 +94,20 @@ export function ExpenseForm({ trip, rates, existing, onDone }: Props) {
       payment,
       fromReceipt,
     } as Expense;
-    await db.expenses.put(expense);
-    onDone();
+    setSaving(true);
+    try {
+      await db.expenses.put(expense);
+      onDone({ text: existing ? "Dépense modifiée" : `Dépense ajoutée : ${money(value, currency)}` });
+    } catch {
+      setSaving(false);
+      setError("L'enregistrement a échoué : le téléphone manque peut-être de place. Ta saisie est toujours là, réessaie.");
+    }
   };
 
   const remove = async () => {
-    if (existing?.id && window.confirm("Supprimer cette dépense ? Elle ne pourra pas être récupérée.")) {
-      await db.expenses.delete(existing.id);
-      onDone();
-    }
+    if (!existing?.id) return;
+    await db.expenses.delete(existing.id);
+    onDone({ text: "Dépense supprimée", undo: () => db.expenses.put(existing) });
   };
 
   const quick = Array.from(new Set([trip.localCurrency, trip.homeCurrency]));
@@ -108,7 +117,7 @@ export function ExpenseForm({ trip, rates, existing, onDone }: Props) {
   return (
     <form className="screen" onSubmit={save} noValidate>
       <header className="topbar">
-        <button type="button" className="icon-btn" aria-label="Annuler" onClick={onDone}>
+        <button type="button" className="icon-btn" aria-label="Annuler" onClick={() => onDone()}>
           <Icon name="close" size={24} />
         </button>
         <h1 className="topbar__title">{title}</h1>
@@ -276,7 +285,7 @@ export function ExpenseForm({ trip, rates, existing, onDone }: Props) {
       </div>
 
       <div className="cta">
-        <button className="btn">{cta}</button>
+        <button className="btn" disabled={saving}>{cta}</button>
       </div>
     </form>
   );

@@ -4,6 +4,7 @@ import { availableCurrencies, convert, COUNTRY_CURRENCY } from "../currency";
 import { db, deleteTrip, setSetting } from "../db";
 import { countryName, currencyName, money, plain } from "../format";
 import { Icon } from "../icons";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { DAILY_PRESETS } from "../presets";
 import type { RatesTable, Trip } from "../types";
 
@@ -37,6 +38,7 @@ export function TripForm({ initial, rates, welcome, onSaved, onCancel, onDeleted
   });
   const preset = DAILY_PRESETS[f.destination];
   const [choice, setChoice] = useState<Choice>(initial || !preset ? "own" : "low");
+  const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const currencies = useMemo(() => availableCurrencies(rates), [rates]);
 
@@ -94,10 +96,9 @@ export function TripForm({ initial, rates, welcome, onSaved, onCancel, onDeleted
   };
 
   const remove = async () => {
-    if (initial?.id && window.confirm(`Supprimer « ${initial.name} » et toutes ses dépenses ? Rien ne pourra être récupéré.`)) {
-      await deleteTrip(initial.id);
-      onDeleted?.();
-    }
+    if (!initial?.id) return;
+    await deleteTrip(initial.id);
+    onDeleted?.();
   };
 
   return (
@@ -160,7 +161,7 @@ export function TripForm({ initial, rates, welcome, onSaved, onCancel, onDeleted
               </select>
             </label>
             {initial && (
-              <button type="button" className="link link--danger" onClick={remove}>
+              <button type="button" className="link link--danger" onClick={() => setConfirming(true)}>
                 Supprimer ce voyage
               </button>
             )}
@@ -241,6 +242,16 @@ export function TripForm({ initial, rates, welcome, onSaved, onCancel, onDeleted
       <div className="cta">
         <button className="btn">{step < 3 ? "Continuer" : initial ? "Enregistrer" : "Créer le voyage"}</button>
       </div>
+
+      {confirming && initial && (
+        <ConfirmDialog
+          title={`Supprimer « ${initial.name} » ?`}
+          text="Le voyage et toutes ses dépenses seront effacés de ce téléphone. Rien ne pourra être récupéré."
+          action="Supprimer"
+          onConfirm={remove}
+          onCancel={() => setConfirming(false)}
+        />
+      )}
     </form>
   );
 }

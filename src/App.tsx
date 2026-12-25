@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { summarize, todayString } from "./budget";
 import { ExpenseForm } from "./components/ExpenseForm";
 import { ExpensesScreen } from "./components/ExpensesScreen";
 import { Petals } from "./components/Petals";
 import { ReportScreen } from "./components/ReportScreen";
+import { Toast, type ToastData } from "./components/Toast";
 import { TodayScreen } from "./components/TodayScreen";
 import { TripForm } from "./components/TripForm";
 import { TripsScreen } from "./components/TripsScreen";
@@ -26,6 +27,8 @@ export default function App() {
   const { trips, trip, expenses, setActive, loading } = useActiveTrip();
   const [tab, setTab] = useState<Tab>("today");
   const [sheet, setSheet] = useState<Sheet>(null);
+  const [toast, setToast] = useState<ToastData | null>(null);
+  const closeToast = useCallback(() => setToast(null), []);
   const today = todayString();
   const summary = useMemo(() => (trip ? summarize(trip, expenses, today) : null), [trip, expenses, today]);
 
@@ -41,8 +44,15 @@ export default function App() {
     );
   }
 
-  const editExpense = (e: Expense | null) => setSheet({ kind: "expense", expense: e });
-  const close = () => setSheet(null);
+  const open = (s: Sheet) => {
+    setToast(null);
+    setSheet(s);
+  };
+  const editExpense = (e: Expense | null) => open({ kind: "expense", expense: e });
+  const close = (done?: ToastData) => {
+    setSheet(null);
+    if (done) setToast(done);
+  };
 
   if (sheet?.kind === "expense") {
     return (
@@ -56,7 +66,7 @@ export default function App() {
     return (
       <div className="app">
         <Petals />
-        <TripForm key={sheet.trip?.id ?? "new"} initial={sheet.trip ?? undefined} rates={rates} onSaved={close} onCancel={close} onDeleted={close} />
+        <TripForm key={sheet.trip?.id ?? "new"} initial={sheet.trip ?? undefined} rates={rates} onSaved={() => close({ text: sheet.trip ? "Voyage modifié" : "Voyage créé" })} onCancel={() => close()} onDeleted={() => close({ text: "Voyage supprimé" })} />
       </div>
     );
   }
@@ -80,10 +90,12 @@ export default function App() {
               setActive(id);
               setTab("today");
             }}
-            onEdit={(t) => setSheet({ kind: "trip", trip: t })}
+            onEdit={(t) => open({ kind: "trip", trip: t })}
           />
         )}
       </main>
+
+      <div role="status">{toast && <Toast key={toast.text} data={toast} onClose={closeToast} />}</div>
 
       <nav className="tabbar" aria-label="Navigation">
         {TABS.slice(0, 2).map(([id, label, icon]) => (
