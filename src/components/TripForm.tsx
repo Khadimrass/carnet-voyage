@@ -3,7 +3,7 @@ import { tripDays } from "../budget";
 import { availableCurrencies, convert, COUNTRY_CURRENCY } from "../currency";
 import { db, deleteTrip, setSetting } from "../db";
 import { countryName, currencyName, money, plain } from "../format";
-import { Icon } from "../icons";
+import { SwapIcon } from "../icons";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { DAILY_PRESETS } from "../presets";
 import type { RatesTable, Trip } from "../types";
@@ -106,7 +106,7 @@ export function TripForm({ initial, rates, welcome, onSaved, onCancel, onDeleted
       <header className="topbar">
         {step > 1 || onCancel ? (
           <button type="button" className="icon-btn" aria-label={step > 1 ? "Étape précédente" : "Fermer"} onClick={back}>
-            <Icon name={step > 1 ? "back" : "close"} size={24} />
+            <SwapIcon first="close" then="back" second={step > 1} size={24} />
           </button>
         ) : (
           <span className="icon-btn" aria-hidden="true" />

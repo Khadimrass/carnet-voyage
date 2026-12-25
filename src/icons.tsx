@@ -29,6 +29,16 @@ const PATHS = {
 
 export type IconName = keyof typeof PATHS;
 
+/** Deux icônes superposées : l'une se fond dans l'autre quand `second` change. */
+export function SwapIcon({ first, then, second, size, stroke }: { first: IconName; then: IconName; second: boolean; size?: number; stroke?: number }) {
+  return (
+    <span className={`swap ${second ? "is-second" : ""}`}>
+      <Icon name={first} size={size} stroke={stroke} />
+      <Icon name={then} size={size} stroke={stroke} />
+    </span>
+  );
+}
+
 export function Icon({ name, size = 22, stroke = 1.8 }: { name: IconName | CategoryId; size?: number; stroke?: number }) {
   return (
     <svg

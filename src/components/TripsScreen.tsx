@@ -1,8 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { convert } from "../currency";
 import { exportBackup, importBackup } from "../db";
 import { countryName, download, money, shortDay } from "../format";
-import { Icon } from "../icons";
+import { Icon, SwapIcon } from "../icons";
 import type { RatesTable, Trip } from "../types";
 
 interface Props {
@@ -10,16 +10,25 @@ interface Props {
   active: Trip;
   rates: RatesTable | null;
   ratesStatus: string;
-  onRefreshRates: () => void;
+  /** Renvoie true si les taux sont à jour. */
+  onRefreshRates: () => Promise<boolean>;
   onSelect: (id: number) => void;
   onEdit: (t: Trip | null) => void;
 }
 
 export function TripsScreen({ trips, active, rates, ratesStatus, onRefreshRates, onSelect, onEdit }: Props) {
   const [message, setMessage] = useState<string | null>(null);
+  const [updated, setUpdated] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const others = trips.filter((t) => t.id !== active.id);
   const rate = active.localCurrency !== active.homeCurrency ? convert(1, active.homeCurrency, active.localCurrency, rates, active) : null;
+
+  // Taux mis à jour : une coche pendant deux secondes
+  useEffect(() => {
+    if (!updated) return;
+    const t = setTimeout(() => setUpdated(false), 2000);
+    return () => clearTimeout(t);
+  }, [updated]);
 
   const restore = async (file: File) => {
     try {
@@ -62,7 +71,7 @@ export function TripsScreen({ trips, active, rates, ratesStatus, onRefreshRates,
               <Icon name="chev" size={18} />
             </button>
           ))}
-          <button type="button" className="row row--action" onClick={() => onEdit(null)}>
+          <button type="button" className="row row--action" data-new-trip onClick={() => onEdit(null)}>
             <Icon name="plus" size={20} stroke={2.2} />
             Nouveau voyage
           </button>
@@ -87,9 +96,9 @@ export function TripsScreen({ trips, active, rates, ratesStatus, onRefreshRates,
               {ratesStatus === "error" && " Impossible de charger les taux pour l'instant."}
             </p>
             <div className="btn-row">
-              <button type="button" className="btn btn--soft" onClick={onRefreshRates} disabled={ratesStatus === "loading"}>
-                <Icon name="refresh" size={18} />
-                {ratesStatus === "loading" ? "Mise à jour…" : "Mettre à jour"}
+              <button type="button" className="btn btn--soft" onClick={async () => setUpdated(await onRefreshRates())} disabled={ratesStatus === "loading"}>
+                <SwapIcon first="refresh" then="check" second={updated} size={18} />
+                {ratesStatus === "loading" ? "Mise à jour…" : updated ? "Taux à jour" : "Mettre à jour"}
               </button>
               <button type="button" className="btn btn--soft" onClick={() => onEdit(active)}>
                 Taux du bureau

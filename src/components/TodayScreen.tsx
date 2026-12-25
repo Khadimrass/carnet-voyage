@@ -59,7 +59,7 @@ export function TodayScreen({ trip, expenses, summary: s, today, rates = null, o
           <ul className="slip__lines" aria-label={`Dépenses du ${longDay(day)}`}>
             {items.map((e) => (
               <li key={e.id}>
-                <button type="button" className="slip__line" onClick={() => onEdit(e)}>
+                <button type="button" className="slip__line" data-expense={e.id} onClick={() => onEdit(e)}>
                   <span className="slip__icon">
                     <Icon name={e.category} size={20} />
                   </span>

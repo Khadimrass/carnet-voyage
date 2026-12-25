@@ -10,13 +10,13 @@ export function useRates() {
   const [rates, setRates] = useState<RatesTable | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "offline" | "error">("idle");
 
-  const refresh = useCallback(async (force = false) => {
+  const refresh = useCallback(async (force = false): Promise<boolean> => {
     const cached = (await getRates()) ?? null;
     if (cached) setRates(cached);
-    if (!force && cached && Date.now() - cached.fetchedAt < STALE_MS) return;
+    if (!force && cached && Date.now() - cached.fetchedAt < STALE_MS) return true;
     if (!navigator.onLine) {
       setStatus("offline");
-      return;
+      return false;
     }
     setStatus("loading");
     try {
@@ -24,8 +24,10 @@ export function useRates() {
       await saveRates(fresh);
       setRates(fresh);
       setStatus("idle");
+      return true;
     } catch {
       setStatus(cached ? "offline" : "error");
+      return false;
     }
   }, []);
 

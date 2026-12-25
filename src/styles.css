@@ -1442,12 +1442,87 @@ p {
   box-shadow: none;
 }
 
+/* ---------- Animations ---------- */
+
+/* L'élément touché grandit en écran (voir morph.ts) */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(grow) {
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  overflow: clip;
+  border-radius: 16px;
+  background: rgb(255 245 248 / 0.94);
+}
+
+/* L'ancien contenu s'efface vite, pour ne pas se mélanger au nouveau */
+::view-transition-old(grow) {
+  animation-duration: 100ms;
+}
+
+::view-transition-old(grow),
+::view-transition-new(grow) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* Deux icônes superposées : l'une se fond dans l'autre */
+.swap {
+  display: inline-grid;
+  place-items: center;
+}
+
+.swap > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 200ms,
+    transform 200ms,
+    filter 200ms;
+}
+
+.swap > :last-child,
+.swap.is-second > :first-child {
+  opacity: 0;
+  transform: scale(0.5);
+  filter: blur(4px);
+}
+
+.swap.is-second > :last-child {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* Les questions du nouveau voyage montent de derrière un masque */
+.question {
+  animation: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes rise {
+  from {
+    clip-path: inset(-20% -5% 100% -5%);
+    transform: translateY(100%);
+  }
+  to {
+    clip-path: inset(-20% -5% -20% -5%);
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;
   }
   .toast,
-  .toast__check {
+  .toast__check,
+  .question {
     animation: none;
+  }
+  .swap > * {
+    transition: none;
   }
 }

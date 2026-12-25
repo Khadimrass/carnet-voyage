@@ -55,7 +55,7 @@ export function ExpensesScreen({ trip, expenses, onEdit }: Props) {
             </h2>
             <div className="panel">
               {items.map((e) => (
-                <button key={e.id} type="button" className="row" onClick={() => onEdit(e)}>
+                <button key={e.id} type="button" className="row" data-expense={e.id} onClick={() => onEdit(e)}>
                   <span className={`tile tile--${categoryOf(e.category).tone}`}>
                     <Icon name={e.category} size={20} />
                   </span>

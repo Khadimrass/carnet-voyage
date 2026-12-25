@@ -9,6 +9,7 @@ import { TodayScreen } from "./components/TodayScreen";
 import { TripForm } from "./components/TripForm";
 import { TripsScreen } from "./components/TripsScreen";
 import { Icon, type IconName } from "./icons";
+import { morph } from "./morph";
 import type { Expense, Trip } from "./types";
 import { useActiveTrip, useRates } from "./useAppData";
 
@@ -44,15 +45,26 @@ export default function App() {
     );
   }
 
-  const open = (s: Sheet) => {
-    setToast(null);
-    setSheet(s);
-  };
+  // L'élément touché grandit en écran, et l'écran redevient cet élément à la fermeture.
+  const open = (s: Sheet) =>
+    morph(
+      originOf(s),
+      () => {
+        setToast(null);
+        setSheet(s);
+      },
+      ".screen",
+    );
   const editExpense = (e: Expense | null) => open({ kind: "expense", expense: e });
-  const close = (done?: ToastData) => {
-    setSheet(null);
-    if (done) setToast(done);
-  };
+  const close = (done?: ToastData) =>
+    morph(
+      ".screen",
+      () => {
+        setSheet(null);
+        if (done) setToast(done);
+      },
+      originOf(sheet),
+    );
 
   if (sheet?.kind === "expense") {
     return (
@@ -110,6 +122,12 @@ export default function App() {
       </nav>
     </div>
   );
+}
+
+/** L'élément de l'écran principal d'où part (et où revient) l'animation. */
+function originOf(s: Sheet): string {
+  if (s?.kind === "expense") return s.expense?.id ? `[data-expense="${s.expense.id}"]` : ".fab";
+  return s?.trip ? ".hero-card" : "[data-new-trip]";
 }
 
 function TabButton({ on, label, icon, onClick }: { on: boolean; label: string; icon: IconName; onClick: () => void }) {
