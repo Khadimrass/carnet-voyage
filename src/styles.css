@@ -7,7 +7,7 @@
   --line: #f3dde9;
   --line-soft: #faeef4;
   --ink: #5a4565;
-  --ink-soft: #85718f;
+  --ink-soft: #75627f;
   --ink-on: #4a3357; /* texte sur les fonds pastel */
   --accent: #7c5cd6;
   --accent-deep: #6e4fc9;
@@ -21,12 +21,13 @@
   --mint-tint: #e0f6eb;
   --mint-ink: #2c9469;
   --under: #2e8b66;
-  --hero-under: #83c8ac;
-  --hero-under-label: #66ac90;
+  --hero-under: #217a55;
+  --hero-under-label: #2c7f60;
   --over: #c8466f;
   --warn-bg: #fff7e3;
   --warn-ink: #8a6100;
-  --grad: linear-gradient(110deg, #fbc3dd, #d8c8fd);
+  --plein: #fbc3dd; /* l'action du moment, et elle seule */
+  --calme: #eee7ff; /* les grandes cartes */
   --focus: #7c5cd6;
 
   --g-ink: var(--ink-on);
@@ -151,7 +152,7 @@ p {
   background: var(--warn-bg);
   color: var(--warn-ink);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .page-head {
@@ -160,7 +161,7 @@ p {
 
 .page-head h1 {
   font-size: 28px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
@@ -205,7 +206,7 @@ p {
   border: 0;
   background: none;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink-soft);
 }
 
@@ -220,12 +221,12 @@ p {
   margin-top: calc(-1 * var(--space-21));
   border-radius: 999px;
   border: 3px solid #fff;
-  background: var(--grad);
+  background: var(--plein);
   color: var(--ink-on);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 20px -8px rgb(214 120 170 / 0.55);
+  box-shadow: 0 5px 13px -5px rgb(74 51 87 / 0.3);
 }
 
 /* ---------- Aujourd'hui ---------- */
@@ -240,13 +241,13 @@ p {
 
 .today__date {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink-soft);
 }
 
 .today__head h1 {
   font-size: 28px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
@@ -258,7 +259,7 @@ p {
   border-radius: 999px;
   background: var(--line-soft);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .slip {
@@ -266,7 +267,7 @@ p {
   margin: 0 var(--space-21);
   padding: var(--space-13) var(--space-21) calc(var(--space-13) + var(--tear));
   background: var(--surface);
-  box-shadow: 0 12px 28px -18px rgb(214 92 150 / 0.45);
+  box-shadow: 0 12px 28px -18px rgb(74 51 87 / 0.25);
   /* bord inférieur déchiré : un bloc plein + une rangée de dents en bas */
   -webkit-mask:
     linear-gradient(#000 0 0) top / 100% calc(100% - var(--tear)) no-repeat,
@@ -282,7 +283,7 @@ p {
 
 .slip__hero-label {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--hero-under-label);
 }
 
@@ -291,7 +292,7 @@ p {
   font-family: var(--till);
   font-size: 46px;
   line-height: 1.05;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--hero-under);
 }
@@ -353,7 +354,7 @@ p {
 
 .slip__amount {
   text-align: right;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 15px;
   white-space: nowrap;
 }
@@ -380,7 +381,7 @@ p {
 }
 
 .slip__total span:last-child {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .slip__hint {
@@ -411,7 +412,7 @@ p {
 .card__value {
   margin-top: var(--space-3);
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .card__note {
@@ -422,7 +423,7 @@ p {
 
 .card__note--strong {
   margin-top: var(--space-13);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .is-under {
@@ -464,12 +465,12 @@ p {
 
 .topbar__title {
   font-size: 17px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .topbar__step {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink-soft);
 }
 
@@ -512,11 +513,11 @@ p {
   padding: 0 var(--space-21);
   border: 0;
   border-radius: 999px;
-  background: var(--grad);
+  background: var(--plein);
   color: var(--ink-on);
   font-size: 17px;
-  font-weight: 800;
-  box-shadow: 0 10px 22px -12px rgb(214 120 170 / 0.6);
+  font-weight: 700;
+  box-shadow: 0 10px 22px -12px rgb(74 51 87 / 0.25);
 }
 
 .btn--outline {
@@ -544,7 +545,7 @@ p {
   border: 1.5px solid var(--line);
   background: var(--surface);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .btn--lilac {
@@ -564,7 +565,7 @@ p {
   border: 0;
   background: none;
   color: var(--accent);
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -578,7 +579,7 @@ p {
   border-radius: 12px;
   background: #ffe8ee;
   color: var(--over);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 14px;
 }
 
@@ -591,7 +592,7 @@ p {
   padding: var(--space-21);
   border: 0;
   border-radius: 16px;
-  background: var(--grad);
+  background: var(--calme);
   color: var(--ink-on);
   text-align: left;
 }
@@ -610,7 +611,7 @@ p {
 .scan-card__title {
   display: block;
   font-size: 17px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .scan-card__sub {
@@ -625,7 +626,7 @@ p {
   gap: var(--space-13);
   color: var(--ink-soft);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .divider::before,
@@ -647,7 +648,7 @@ p {
   max-height: 180px;
   object-fit: cover;
   border-radius: 6px;
-  box-shadow: 0 8px 20px -12px rgb(214 92 150 / 0.6);
+  box-shadow: 0 8px 20px -12px rgb(74 51 87 / 0.25);
   transform: rotate(-2deg);
 }
 
@@ -709,7 +710,7 @@ p {
   background: transparent;
   font-family: var(--till);
   font-size: 44px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 0;
   outline: none;
 }
@@ -722,7 +723,7 @@ p {
   padding-bottom: var(--space-8);
   font-family: var(--till);
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .amount__row {
@@ -760,7 +761,7 @@ p {
   border-radius: 999px;
   background: transparent;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink-soft);
 }
 
@@ -777,7 +778,7 @@ p {
   padding: 0 var(--space-8);
   color: var(--ink-soft);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .seg .is-on .pick__button {
@@ -836,7 +837,7 @@ p {
   box-shadow: inset 0 0 0 1px var(--lilac-strong);
   background: var(--lilac-wash);
   color: var(--accent-deep);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .tile {
@@ -894,7 +895,7 @@ p {
   border: 1.5px solid var(--line);
   background: var(--surface);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -920,7 +921,7 @@ p {
 
 .field > span {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .field input {
@@ -963,7 +964,7 @@ p {
   border: 1.5px solid var(--line);
   background: var(--surface);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .chip-btn.is-on {
@@ -981,7 +982,7 @@ p {
   justify-content: space-between;
   padding: 0 0 var(--space-8);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink-soft);
 }
 
@@ -1006,7 +1007,7 @@ p {
 
 .panel__title {
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .panel__sub {
@@ -1039,7 +1040,7 @@ p {
 
 .row--action {
   color: var(--accent);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .row--action > svg {
@@ -1053,7 +1054,7 @@ p {
 
 .row__title {
   display: block;
-  font-weight: 700;
+  font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1067,7 +1068,7 @@ p {
 
 .row__amount {
   font-family: var(--till);
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -1096,7 +1097,7 @@ p {
   padding: 0 var(--space-5);
   background: var(--surface);
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink-soft);
 }
 
@@ -1152,7 +1153,7 @@ p {
 }
 
 .chart__axis .is-today {
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink);
 }
 
@@ -1184,11 +1185,11 @@ p {
 }
 
 .catbars__label {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .catbars__value {
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .catbars__bar {
@@ -1227,20 +1228,20 @@ p {
   margin: var(--space-13) var(--space-21) 0;
   padding: var(--space-21);
   border-radius: 18px;
-  background: var(--grad);
+  background: var(--calme);
   color: var(--ink-on);
 }
 
 .hero-card__kicker {
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   opacity: 0.8;
 }
 
 .hero-card__title {
   margin-top: var(--space-3);
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .hero-card__sub {
@@ -1261,20 +1262,20 @@ p {
   background: rgb(255 255 255 / 0.65);
   color: var(--ink-on);
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .group__title {
   margin: 0 0 var(--space-8);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink-soft);
 }
 
 .rate {
   font-family: var(--till);
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* ---------- Nouveau voyage ---------- */
@@ -1299,7 +1300,7 @@ p {
 .welcome {
   margin-top: var(--space-8);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--pink-ink);
 }
 
@@ -1307,7 +1308,7 @@ p {
   margin-top: var(--space-8);
   font-size: 26px;
   line-height: 1.15;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
@@ -1343,7 +1344,7 @@ p {
 .option__title {
   display: block;
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .option__sub {
@@ -1353,7 +1354,7 @@ p {
 }
 
 .option__value {
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -1379,7 +1380,7 @@ p {
   background: var(--ink-on);
   color: #fff;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   box-shadow: 0 12px 28px -12px rgb(74 51 87 / 0.7);
   z-index: 20;
   animation: toast-in 220ms ease-out;
@@ -1412,7 +1413,7 @@ p {
   border-radius: 12px;
   background: none;
   color: var(--pink);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 @keyframes toast-in {
@@ -1463,7 +1464,7 @@ p {
 
 .confirm__title {
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .confirm__text {
