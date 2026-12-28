@@ -1,17 +1,14 @@
 # Carnet de voyage
 
+**Français** | [English](README.en.md)
+
 **Note tes dépenses de voyage sur place, même sans réseau, et sache chaque jour combien il te reste à dépenser.**
 
-**Démo : https://carnet-voyage.onrender.com** (sur le téléphone : « Ajouter à l'écran d'accueil » pour l'installer comme une appli).
+**En ligne, en français et en anglais : https://carnet-voyage.onrender.com** (sur le téléphone : « Ajouter à l'écran d'accueil » pour l'installer comme une appli).
 
 Application web installable sur le téléphone (PWA), pensée pour les voyages à petit budget dans des pays où le réseau
-manque et où l'on paie en espèces dans la monnaie locale — par exemple une semaine à Madagascar en ariary avec un budget
+manque et où l'on paie en espèces dans la monnaie locale, par exemple une semaine à Madagascar en ariary avec un budget
 en livres turques.
-
-> *English summary — Offline-first travel expense tracker (React + TypeScript PWA). Expenses are stored on the device
-> (IndexedDB via Dexie), converted between 200+ currencies with daily rates or the traveller's own exchange-bureau rate,
-> and checked against the trip budget every day. Receipt photos are read on the device with Tesseract (WebAssembly LSTM
-> OCR, self-hosted, works offline after first use) and parsed for total, currency and date. 27 unit tests (Vitest).*
 
 ![Écrans : aujourd'hui, saisie, ticket lu, dépenses, bilan, voyages, nouveau voyage](docs/ecrans.png)
 
@@ -53,12 +50,16 @@ français, anglais et turcs (`12 500`, `12.500`, `1.234,56`, `1,234.56`), de la 
 **Budget.** [`src/budget.ts`](src/budget.ts) calcule, pour le jour en cours, ce qu'il reste à dépenser :
 `(budget − dépensé avant aujourd'hui) / jours restants, aujourd'hui compris`, ainsi que la projection au rythme moyen.
 
+**Deux langues.** Chaque texte est écrit en français et en anglais côte à côte (`t("français", "English")`), et le choix est
+gardé sur le téléphone. Les nombres se lisent selon la langue (`9 000` ou `9,000`), et l'export CSV utilise le séparateur
+qu'attend Excel dans chaque langue. Les dépenses enregistrées, elles, ne changent pas.
+
 ## Lancer en local
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 27 tests (calculs de budget, devises, lecture des tickets, base locale)
+npm test           # 33 tests (langues, calculs de budget, devises, lecture des tickets, base locale)
 npm run build      # build de production dans dist/
 ```
 
@@ -80,6 +81,7 @@ src/
 ├── receipt.ts               extraction montant / devise / date d'un ticket
 ├── ocr.ts                   lecture de la photo (Tesseract, sur l'appareil)
 ├── db.ts                    base locale IndexedDB (Dexie), sauvegarde / restauration
+├── langue.ts                français ou anglais
 ├── icons.tsx                icônes SVG (catégories, navigation)
 └── components/              écrans Aujourd'hui, Ajouter, Dépenses, Bilan, Voyages, Nouveau voyage
 tests/                       Vitest + fake-indexeddb
