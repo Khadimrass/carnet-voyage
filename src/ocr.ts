@@ -5,6 +5,7 @@
  * service worker : la lecture fonctionne ensuite hors ligne.
  */
 import { parseReceipt, type ReceiptGuess } from "./receipt";
+import { t } from "./langue";
 
 export interface OcrResult extends ReceiptGuess {
   text: string;
@@ -29,7 +30,7 @@ async function downscale(file: File): Promise<Blob> {
 
 export async function readReceipt(file: File, onProgress?: (p: number, step: string) => void): Promise<OcrResult> {
   const { createWorker } = await import("tesseract.js");
-  onProgress?.(0.02, "Préparation de la photo");
+  onProgress?.(0.02, t("Préparation de la photo", "Preparing the photo"));
   const image = await downscale(file);
   const base = import.meta.env.BASE_URL;
   const worker = await createWorker(["fra", "eng"], 1, {
@@ -38,7 +39,7 @@ export async function readReceipt(file: File, onProgress?: (p: number, step: str
     langPath: `${base}ocr/lang`,
     gzip: true,
     logger: (m: { status: string; progress: number }) => {
-      const step = m.status.includes("loading") ? "Chargement du modèle (premier usage seulement)" : "Lecture du ticket";
+      const step = m.status.includes("loading") ? t("Chargement du modèle (premier usage seulement)", "Loading the model (first use only)") : t("Lecture du ticket", "Reading the receipt");
       onProgress?.(m.progress, step);
     },
   });

@@ -1,4 +1,5 @@
 import type { CategoryId, Expense, Trip } from "./types";
+import { t } from "./langue";
 
 const DAY = 86_400_000;
 
@@ -48,10 +49,10 @@ export interface Summary {
 
 export function summarize(trip: Trip, expenses: Expense[], today: string): Summary {
   const days = tripDays(trip);
-  const t = parseDay(today);
+  const now = parseDay(today);
   const start = parseDay(trip.startDate);
   const end = parseDay(trip.endDate);
-  const phase: Phase = t < start ? "before" : t > end ? "after" : "during";
+  const phase: Phase = now < start ? "before" : now > end ? "after" : "during";
 
   const byDay: Record<string, number> = {};
   const byCategory: Partial<Record<CategoryId, number>> = {};
@@ -82,7 +83,7 @@ export function summarize(trip: Trip, expenses: Expense[], today: string): Summa
     };
   }
 
-  const dayNumber = Math.round((t - start) / DAY) + 1;
+  const dayNumber = Math.round((now - start) / DAY) + 1;
   const daysLeft = days - dayNumber + 1;
   const spentBeforeToday = spent - todaySpent;
   const todayAllowance = (trip.budgetTotal - spentBeforeToday) / daysLeft;
@@ -99,14 +100,15 @@ export function summarize(trip: Trip, expenses: Expense[], today: string): Summa
   };
 }
 
-/** Lignes CSV (séparateur « ; » pour Excel en français). */
+/** Lignes CSV : Excel attend « ; » en français et « , » en anglais. */
 export function toCsv(trip: Trip, expenses: Expense[], categoryLabel: (c: CategoryId) => string): string {
-  const head = ["date", "catégorie", "note", "montant", "devise", `montant_${trip.homeCurrency}`, "paiement"];
-  const esc = (v: string) => (/[;"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+  const sep = t(";", ",");
+  const head = t(["date", "catégorie", "note", "montant", "devise", `montant_${trip.homeCurrency}`, "paiement"], ["date", "category", "note", "amount", "currency", `amount_${trip.homeCurrency}`, "payment"]);
+  const esc = (v: string) => (/[;,"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
   const rows = [...expenses]
     .sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)
     .map((e) =>
-      [e.date, categoryLabel(e.category), e.note, String(e.amount), e.currency, e.amountHome.toFixed(2), e.payment === "cash" ? "espèces" : "carte"].map(esc).join(";"),
+      [e.date, categoryLabel(e.category), e.note, String(e.amount), e.currency, e.amountHome.toFixed(2), e.payment === "cash" ? t("espèces", "cash") : t("carte", "card")].map(esc).join(sep),
     );
-  return [head.join(";"), ...rows].join("\n");
+  return [head.join(sep), ...rows].join("\n");
 }

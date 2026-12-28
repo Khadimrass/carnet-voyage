@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from "dexie";
 import type { Expense, RatesTable, Trip } from "./types";
+import { t } from "./langue";
 
 interface Setting {
   key: string;
@@ -59,12 +60,12 @@ export async function exportBackup(): Promise<Backup> {
 export async function importBackup(data: unknown): Promise<{ trips: number; expenses: number }> {
   const b = data as Backup;
   if (!b || b.app !== "carnet-voyage" || !Array.isArray(b.trips) || !Array.isArray(b.expenses)) {
-    throw new Error("Ce fichier n'est pas une sauvegarde du carnet.");
+    throw new Error(t("Ce fichier n'est pas une sauvegarde du carnet.", "This file is not a backup of this app."));
   }
   let expenses = 0;
   await db.transaction("rw", db.trips, db.expenses, async () => {
-    for (const t of b.trips) {
-      const { id: oldId, ...rest } = t;
+    for (const trip of b.trips) {
+      const { id: oldId, ...rest } = trip;
       const newId = await db.trips.add(rest as Trip);
       const items = b.expenses.filter((e) => e.tripId === oldId).map(({ id: _id, ...e }) => ({ ...e, tripId: newId as number }));
       await db.expenses.bulkAdd(items as Expense[]);
