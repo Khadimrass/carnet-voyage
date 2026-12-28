@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { summarize, todayString } from "./budget";
 import { ExpenseForm } from "./components/ExpenseForm";
 import { ExpensesScreen } from "./components/ExpensesScreen";
@@ -12,18 +12,26 @@ import { Icon, type IconName } from "./icons";
 import { morph } from "./morph";
 import type { Expense, Trip } from "./types";
 import { useActiveTrip, useRates } from "./useAppData";
+import { t, titrer, useLangue } from "./langue";
 
 type Tab = "today" | "list" | "report" | "trips";
 type Sheet = { kind: "expense"; expense: Expense | null } | { kind: "trip"; trip: Trip | null } | null;
 
-const TABS: [Tab, string, IconName][] = [
-  ["today", "Aujourd'hui", "today"],
-  ["list", "Dépenses", "list"],
-  ["report", "Bilan", "chart"],
-  ["trips", "Voyages", "trips"],
+const tabs = (): [Tab, string, IconName][] => [
+  ["today", t("Aujourd'hui", "Today"), "today"],
+  ["list", t("Dépenses", "Expenses"), "list"],
+  ["report", t("Bilan", "Report"), "chart"],
+  ["trips", t("Voyages", "Trips"), "trips"],
 ];
 
 export default function App() {
+  useLangue();
+  useEffect(() =>
+    titrer(
+      t("Carnet de voyage", "Carnet de voyage: travel expenses"),
+      t("Note tes dépenses de voyage hors ligne, dans toutes les devises, et sache chaque jour combien il te reste.", "Note your travel expenses offline, in any currency, and know every day how much you have left."),
+    ),
+  );
   const { rates, status, refresh } = useRates();
   const { trips, trip, expenses, setActive, loading } = useActiveTrip();
   const [tab, setTab] = useState<Tab>("today");
@@ -78,7 +86,7 @@ export default function App() {
     return (
       <div className="app">
         <Petals />
-        <TripForm key={sheet.trip?.id ?? "new"} initial={sheet.trip ?? undefined} rates={rates} onSaved={() => close({ text: sheet.trip ? "Voyage modifié" : "Voyage créé" })} onCancel={() => close()} onDeleted={() => close({ text: "Voyage supprimé" })} />
+        <TripForm key={sheet.trip?.id ?? "new"} initial={sheet.trip ?? undefined} rates={rates} onSaved={() => close({ text: sheet.trip ? t("Voyage modifié", "Trip updated") : t("Voyage créé", "Trip created") })} onCancel={() => close()} onDeleted={() => close({ text: t("Voyage supprimé", "Trip deleted") })} />
       </div>
     );
   }
@@ -87,7 +95,7 @@ export default function App() {
     <div className="app">
       <Petals />
       <main className="main">
-        {status === "offline" && <p className="offline">Hors ligne : tout fonctionne, les derniers taux enregistrés sont utilisés.</p>}
+        {status === "offline" && <p className="offline">{t("Hors ligne : tout fonctionne, les derniers taux enregistrés sont utilisés.", "Offline: everything works, the last saved rates are used.")}</p>}
         {tab === "today" && summary && <TodayScreen trip={trip} expenses={expenses} summary={summary} today={today} rates={rates} onEdit={editExpense} />}
         {tab === "list" && <ExpensesScreen trip={trip} expenses={expenses} onEdit={editExpense} />}
         {tab === "report" && summary && <ReportScreen trip={trip} expenses={expenses} summary={summary} today={today} />}
@@ -102,7 +110,7 @@ export default function App() {
               setActive(id);
               setTab("today");
             }}
-            onEdit={(t) => open({ kind: "trip", trip: t })}
+            onEdit={(trip) => open({ kind: "trip", trip })}
           />
         )}
       </main>
@@ -110,13 +118,13 @@ export default function App() {
       <div role="status">{toast && <Toast key={toast.text} data={toast} onClose={closeToast} />}</div>
 
       <nav className="tabbar" aria-label="Navigation">
-        {TABS.slice(0, 2).map(([id, label, icon]) => (
+        {tabs().slice(0, 2).map(([id, label, icon]) => (
           <TabButton key={id} on={tab === id} label={label} icon={icon} onClick={() => setTab(id)} />
         ))}
-        <button type="button" className="act fab" aria-label="Ajouter une dépense" onClick={() => editExpense(null)}>
+        <button type="button" className="act fab" aria-label={t("Ajouter une dépense", "Add an expense")} onClick={() => editExpense(null)}>
           <Icon name="plus" size={28} stroke={2.4} />
         </button>
-        {TABS.slice(2).map(([id, label, icon]) => (
+        {tabs().slice(2).map(([id, label, icon]) => (
           <TabButton key={id} on={tab === id} label={label} icon={icon} onClick={() => setTab(id)} />
         ))}
       </nav>

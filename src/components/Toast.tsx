@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { DrawnCheck } from "./ActionButton";
+import { t } from "../langue";
 
 export interface ToastData {
   text: string;
@@ -10,8 +11,8 @@ export interface ToastData {
 /** Confirme qu'une action a marché. Reste plus longtemps quand on peut encore annuler. */
 export function Toast({ data, onClose }: { data: ToastData; onClose: () => void }) {
   useEffect(() => {
-    const t = setTimeout(onClose, data.undo ? 7000 : 3000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(onClose, data.undo ? 7000 : 3000);
+    return () => clearTimeout(timer);
   }, [data, onClose]);
 
   return (
@@ -29,7 +30,7 @@ export function Toast({ data, onClose }: { data: ToastData; onClose: () => void 
             onClose();
           }}
         >
-          Annuler
+          {t("Annuler", "Undo")}
         </button>
       )}
     </div>
