@@ -58,7 +58,7 @@ export function ExpenseForm({ trip, rates, existing, onDone }: Props) {
     setOcr({ progress: 0, step: t("Démarrage", "Starting") });
     try {
       const { readReceipt } = await import("../ocr");
-      const res = await readReceipt(file, (progress, step) => setOcr({ progress, step }));
+      const res = await readReceipt(file, (progress, step) => setOcr({ progress, step }), trip.localCurrency);
       if (res.amount != null) setAmount(String(res.amount));
       if (res.currency && currencies.includes(res.currency)) setCurrency(res.currency);
       const inTrip = res.date != null && res.date >= trip.startDate && res.date <= trip.endDate;

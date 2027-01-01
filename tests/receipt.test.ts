@@ -17,7 +17,27 @@ describe("parseAmount", () => {
   });
 });
 
+describe("monnaies à trois décimales", () => {
+  it("12.500 vaut douze dinars et demi en Tunisie, douze mille cinq cents ailleurs", () => {
+    expect(parseAmount("12.500", "TND")).toBe(12.5);
+    expect(parseAmount("12,500", "KWD")).toBe(12.5);
+    expect(parseAmount("12.500", "TRY")).toBe(12500);
+  });
+  it("le ticket, ou à défaut le voyage, dit la monnaie", () => {
+    expect(parseReceipt("CAFE DE TUNIS\nTOTAL 12,500 DT")).toMatchObject({ amount: 12.5, currency: "TND" });
+    expect(parseReceipt("CAFE DE TUNIS\nTOTAL 12.500", "TND").amount).toBe(12.5);
+    expect(parseReceipt("DUBAI MART\nTOTAL 45.00 DH", "AED").currency).toBe("AED");
+    expect(parseReceipt("MARJANE\nTOTAL 45.00 DH", "MAD").currency).toBe("MAD");
+  });
+});
+
 describe("parseDate", () => {
+  it("refuse un jour qui n'existe pas et lit l'ordre américain", () => {
+    expect(parseDate("31/02/2027")).toBeNull();
+    expect(parseDate("29/02/2028")).toBe("2028-02-29");
+    expect(parseDate("05/25/2027")).toBe("2027-05-25");
+  });
+
   it("lit les formats courants", () => {
     expect(parseDate("Le 25/05/2027 à 12:40")).toBe("2027-05-25");
     expect(parseDate("25.05.27")).toBe("2027-05-25");

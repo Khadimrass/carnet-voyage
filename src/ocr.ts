@@ -28,7 +28,7 @@ async function downscale(file: File): Promise<Blob> {
   return new Promise((resolve) => canvas.toBlob((b) => resolve(b ?? file), "image/jpeg", 0.9));
 }
 
-export async function readReceipt(file: File, onProgress?: (p: number, step: string) => void): Promise<OcrResult> {
+export async function readReceipt(file: File, onProgress?: (p: number, step: string) => void, localCurrency?: string): Promise<OcrResult> {
   const { createWorker } = await import("tesseract.js");
   onProgress?.(0.02, t("Préparation de la photo", "Preparing the photo"));
   const image = await downscale(file);
@@ -45,7 +45,7 @@ export async function readReceipt(file: File, onProgress?: (p: number, step: str
   });
   try {
     const { data } = await worker.recognize(image);
-    return { ...parseReceipt(data.text), text: data.text, confidence: data.confidence };
+    return { ...parseReceipt(data.text, localCurrency), text: data.text, confidence: data.confidence };
   } finally {
     await worker.terminate();
   }

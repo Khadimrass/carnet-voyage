@@ -23,11 +23,20 @@ const CURRENCY_HINTS: [RegExp, string][] = [
   [/\b(xaf)\b/i, "XAF"],
   [/\$|\busd\b/i, "USD"],
   [/£|\bgbp\b/i, "GBP"],
-  [/\b(dh|mad)\b/i, "MAD"],
+  [/\baed\b/i, "AED"],
+  [/\b(dh|dhs|mad)\b/i, "MAD"],
+  [/\b(tnd|dt)\b/i, "TND"],
+  [/\b(kwd|kd)\b/i, "KWD"],
+  [/\bbhd\b/i, "BHD"],
+  [/\bomr\b/i, "OMR"],
+  [/\bjod\b/i, "JOD"],
 ];
 
+/** Monnaies à trois décimales : « 12.500 » y vaut douze dinars et demi, pas douze mille cinq cents. */
+const THREE_DECIMALS = new Set(["TND", "LYD", "KWD", "BHD", "OMR", "JOD", "IQD"]);
+
 /** Convertit un nombre écrit à la française, à l'anglaise ou à la turque. */
-export function parseAmount(raw: string): number | null {
+export function parseAmount(raw: string, currency?: string | null): number | null {
   let s = raw.replace(/[^\d.,\s']/g, "").trim().replace(/[\s']/g, "");
   if (!s || !/\d/.test(s)) return null;
   const lastDot = s.lastIndexOf(".");
@@ -41,7 +50,8 @@ export function parseAmount(raw: string): number | null {
     const sep = lastComma >= 0 ? "," : ".";
     const parts = s.split(sep);
     const tail = parts[parts.length - 1];
-    if (parts.length > 2 || tail.length === 3) {
+    const thousands = tail.length === 3 && !(currency && THREE_DECIMALS.has(currency));
+    if (parts.length > 2 || thousands) {
       s = parts.join(""); // séparateur de milliers : 12.500 ou 1,250,000
     } else {
       s = parts.slice(0, -1).join("") + "." + tail; // décimales : 12,50
@@ -51,10 +61,10 @@ export function parseAmount(raw: string): number | null {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-const NUMBER = /\d{1,3}(?:[\s.,']\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?/g;
+const NUMBER = /\d{1,3}(?:[\s.,']\d{3})+(?:[.,]\d{1,3})?|\d+(?:[.,]\d{1,3})?/g;
 
-function amountsIn(line: string): number[] {
-  return (line.match(NUMBER) ?? []).map(parseAmount).filter((n): n is number => n != null);
+function amountsIn(line: string, currency: string | null): number[] {
+  return (line.match(NUMBER) ?? []).map((n) => parseAmount(n, currency)).filter((n): n is number => n != null);
 }
 
 export function parseDate(text: string): string | null {
@@ -64,13 +74,14 @@ export function parseDate(text: string): string | null {
   if (dmy) {
     let y = +dmy[3];
     if (y < 100) y += 2000;
-    return fmt(y, +dmy[2], +dmy[1]);
+    // Le mois vient d'abord aux États-Unis : 05/25/2027 ne se lit que dans ce sens.
+    return fmt(y, +dmy[2], +dmy[1]) ?? fmt(y, +dmy[1], +dmy[2]);
   }
   return null;
 }
 
 function fmt(y: number, m: number, d: number): string | null {
-  if (m < 1 || m > 12 || d < 1 || d > 31 || y < 2000 || y > 2100) return null;
+  if (m < 1 || m > 12 || d < 1 || d > new Date(Date.UTC(y, m, 0)).getUTCDate() || y < 2000 || y > 2100) return null;
   return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 }
 
@@ -79,7 +90,11 @@ export function guessCurrency(text: string): string | null {
   return null;
 }
 
-export function parseReceipt(text: string): ReceiptGuess {
+/** `localCurrency` : la monnaie du voyage, quand le ticket ne la nomme pas (ou écrit « DH », commun à deux pays). */
+export function parseReceipt(text: string, localCurrency?: string): ReceiptGuess {
+  const seen = guessCurrency(text);
+  const currency = seen === "MAD" && localCurrency === "AED" ? "AED" : seen;
+  const unit = currency ?? localCurrency ?? null;
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   let best: { amount: number; line: string; score: number } | null = null;
 
@@ -87,8 +102,8 @@ export function parseReceipt(text: string): ReceiptGuess {
     if (IGNORE_WORDS.test(line) && !/total\s*ttc|net\s*[àa]\s*payer|genel\s*toplam/i.test(line)) return;
     if (!TOTAL_WORDS.test(line)) return;
     // Le montant peut être sur la même ligne ou sur la suivante.
-    let values = amountsIn(line.replace(/\b\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}\b/g, ""));
-    if (!values.length && lines[i + 1]) values = amountsIn(lines[i + 1]);
+    let values = amountsIn(line.replace(/\b\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}\b/g, ""), unit);
+    if (!values.length && lines[i + 1]) values = amountsIn(lines[i + 1], unit);
     if (!values.length) return;
     const amount = Math.max(...values);
     const strong = /ttc|payer|genel|grand|due/i.test(line) ? 2 : 1;
@@ -101,7 +116,7 @@ export function parseReceipt(text: string): ReceiptGuess {
     // Repli : le plus grand montant « monétaire » du ticket (hors dates, téléphones, numéros).
     const candidates = lines
       .filter((l) => !IGNORE_WORDS.test(l) && !parseDate(l))
-      .flatMap(amountsIn)
+      .flatMap((l) => amountsIn(l, unit))
       .filter((n) => n < 1e9);
     amount = candidates.length ? Math.max(...candidates) : null;
   }
@@ -109,7 +124,7 @@ export function parseReceipt(text: string): ReceiptGuess {
   const merchant = lines.find((l) => /[a-zA-ZÀ-ÿ]{3,}/.test(l) && !TOTAL_WORDS.test(l) && !parseDate(l)) ?? null;
   return {
     amount,
-    currency: guessCurrency(text),
+    currency,
     date: parseDate(text),
     merchant: merchant ? merchant.slice(0, 60) : null,
     totalLine: best ? (best as { line: string }).line : null,
