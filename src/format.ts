@@ -24,7 +24,7 @@ export const currencyName = (code: string) => {
 };
 
 // Les devises sans centimes en pratique (ariary, franc CFA, livre turque pour de petits montants…).
-const NO_DECIMALS = new Set(["MGA", "XOF", "XAF", "KMF", "JPY", "UGX", "TZS", "RWF", "GNF", "IDR"]);
+const NO_DECIMALS = new Set(["MGA", "XOF", "XAF", "KMF", "JPY", "UGX", "TZS", "RWF", "GNF", "IDR", "KRW", "VND", "CLP", "ISK", "BIF", "DJF", "COP", "KHR", "LBP"]);
 
 export function money(value: number | null | undefined, currency: string, opts: { compact?: boolean } = {}): string {
   if (value == null || !Number.isFinite(value)) return "—";

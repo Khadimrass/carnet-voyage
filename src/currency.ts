@@ -73,4 +73,11 @@ export const COUNTRY_CURRENCY: Record<string, string> = {
   FR: "EUR", DE: "EUR", NL: "EUR", BE: "EUR", ES: "EUR", IT: "EUR", PT: "EUR", GR: "EUR", AT: "EUR", IE: "EUR",
   GB: "GBP", CH: "CHF", US: "USD", CA: "CAD", JP: "JPY", CN: "CNY", IN: "INR", TH: "THB", ID: "IDR", MY: "MYR",
   BR: "BRL", MX: "MXN", RU: "RUB", GE: "GEL", AZ: "AZN", UZ: "UZS",
+  // Zone euro, Croatie (2023) et Bulgarie (2026) comprises.
+  LU: "EUR", FI: "EUR", EE: "EUR", LV: "EUR", LT: "EUR", SI: "EUR", SK: "EUR", MT: "EUR", CY: "EUR", HR: "EUR", BG: "EUR", ME: "EUR",
+  PL: "PLN", CZ: "CZK", HU: "HUF", RO: "RON", SE: "SEK", NO: "NOK", DK: "DKK", IS: "ISK", RS: "RSD", AL: "ALL", BA: "BAM", MK: "MKD",
+  UA: "UAH", MD: "MDL", AM: "AMD", KZ: "KZT", JO: "JOD", OM: "OMR", KW: "KWD", BH: "BHD", IL: "ILS", LB: "LBP",
+  VN: "VND", KR: "KRW", SG: "SGD", HK: "HKD", TW: "TWD", PH: "PHP", KH: "KHR", LK: "LKR", NP: "NPR", PK: "PKR", BD: "BDT", MV: "MVR",
+  AU: "AUD", NZ: "NZD", AR: "ARS", CL: "CLP", CO: "COP", PE: "PEN",
+  BW: "BWP", NA: "NAD", MZ: "MZN", MW: "MWK", ZM: "ZMW", DJ: "DJF", BI: "BIF", AO: "AOA", LR: "LRD",
 };
