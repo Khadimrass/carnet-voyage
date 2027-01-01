@@ -30,7 +30,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
-        globIgnores: ["ocr/**", "assets/drapeaux/**"],
+        globIgnores: ["apercu.png", "ocr/**", "assets/drapeaux/**"],
         runtimeCaching: [
           {
             // Drapeaux : gardés hors ligne une fois affichés, pas téléchargés d'avance.

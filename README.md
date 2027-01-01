@@ -59,7 +59,7 @@ qu'attend Excel dans chaque langue. Les dépenses enregistrées, elles, ne chang
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 33 tests (langues, calculs de budget, devises, lecture des tickets, base locale)
+npm test           # 37 tests (langues, calculs de budget, devises, lecture des tickets, base locale)
 npm run build      # build de production dans dist/
 ```
 

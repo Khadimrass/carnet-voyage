@@ -26,15 +26,16 @@ const tabs = (): [Tab, string, IconName][] => [
 
 export default function App() {
   useLangue();
+  const [tab, setTab] = useState<Tab>("today");
+  const ecran = tab === "today" ? null : tabs().find(([id]) => id === tab)![1];
   useEffect(() =>
     titrer(
-      t("Carnet de voyage", "Carnet de voyage: travel expenses"),
+      ecran ? `${ecran} | Carnet de voyage` : t("Carnet de voyage", "Carnet de voyage: travel expenses"),
       t("Note tes dépenses de voyage hors ligne, dans toutes les devises, et sache chaque jour combien il te reste.", "Note your travel expenses offline, in any currency, and know every day how much you have left."),
     ),
   );
   const { rates, status, refresh } = useRates();
   const { trips, trip, expenses, setActive, loading } = useActiveTrip();
-  const [tab, setTab] = useState<Tab>("today");
   const [sheet, setSheet] = useState<Sheet>(null);
   const [toast, setToast] = useState<ToastData | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
@@ -48,7 +49,9 @@ export default function App() {
     return (
       <div className="app">
         <Petals />
-        <TripForm rates={rates} welcome onSaved={() => setTab("today")} />
+        <main>
+          <TripForm rates={rates} welcome onSaved={() => setTab("today")} />
+        </main>
       </div>
     );
   }
@@ -78,7 +81,9 @@ export default function App() {
     return (
       <div className="app">
         <Petals />
-        <ExpenseForm key={sheet.expense?.id ?? "new"} trip={trip} rates={rates} existing={sheet.expense} onDone={close} />
+        <main>
+          <ExpenseForm key={sheet.expense?.id ?? "new"} trip={trip} rates={rates} existing={sheet.expense} onDone={close} />
+        </main>
       </div>
     );
   }
@@ -86,7 +91,9 @@ export default function App() {
     return (
       <div className="app">
         <Petals />
-        <TripForm key={sheet.trip?.id ?? "new"} initial={sheet.trip ?? undefined} rates={rates} onSaved={() => close({ text: sheet.trip ? t("Voyage modifié", "Trip updated") : t("Voyage créé", "Trip created") })} onCancel={() => close()} onDeleted={() => close({ text: t("Voyage supprimé", "Trip deleted") })} />
+        <main>
+          <TripForm key={sheet.trip?.id ?? "new"} initial={sheet.trip ?? undefined} rates={rates} onSaved={() => close({ text: sheet.trip ? t("Voyage modifié", "Trip updated") : t("Voyage créé", "Trip created") })} onCancel={() => close()} onDeleted={() => close({ text: t("Voyage supprimé", "Trip deleted") })} />
+        </main>
       </div>
     );
   }

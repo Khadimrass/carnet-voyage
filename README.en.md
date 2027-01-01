@@ -39,7 +39,7 @@ A web app you can install on a phone (PWA), designed for small-budget trips to c
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 33 tests (languages, budget, currencies, receipts, local database)
+npm test           # 37 tests (languages, budget, currencies, receipts, local database)
 npm run build      # production build in dist/
 ```
 

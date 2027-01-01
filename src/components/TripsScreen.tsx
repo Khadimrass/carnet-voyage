@@ -148,6 +148,13 @@ export function TripsScreen({ trips, active, rates, ratesStatus, onRefreshRates,
           )}
         </div>
       </section>
+
+      <p className="panel__sub">
+        {t("Le code de l'application est public :", "The code of this app is public:")}{" "}
+        <a href="https://github.com/Khadimrass/carnet-voyage" target="_blank" rel="noreferrer">
+          GitHub
+        </a>
+      </p>
     </section>
   );
 }
