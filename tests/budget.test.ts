@@ -40,6 +40,14 @@ describe("budget", () => {
     expect(Math.round(s.projectedTotal!)).toBe(Math.round((3200 / 3) * 7));
   });
 
+  it("une dépense payée avant le départ ne gonfle pas le rythme quotidien", () => {
+    // Hôtel réglé en avance : 3000. Puis 500 par jour pendant deux jours.
+    const s = summarize(trip, [exp("2027-04-10", 3000), exp("2027-05-25", 500), exp("2027-05-26", 500)], "2027-05-26");
+    expect(s.averagePerDay).toBe(500);
+    expect(s.projectedTotal).toBe(3000 + 500 * 7);
+    expect(s.spent).toBe(4000);
+  });
+
   it("après le retour : total final", () => {
     const s = summarize(trip, [exp("2027-05-25", 6000)], "2027-06-02");
     expect(s.phase).toBe("after");
@@ -48,6 +56,8 @@ describe("budget", () => {
 
   it("export CSV avec point-virgule et échappement", () => {
     const csv = toCsv(trip, [exp("2027-05-25", 10, { note: 'Taxi; "aéroport"' })], () => "Repas");
-    expect(csv.split("\n")[1]).toBe('2027-05-25;Repas;"Taxi; ""aéroport""";1000;MGA;10.00;espèces');
+    expect(csv.split("\n")[1]).toBe('2027-05-25;Repas;"Taxi; ""aéroport""";1000;MGA;10,00;espèces');
+    // Un point serait lu comme du texte par l'Excel français, et la colonne ne s'additionnerait pas.
+    expect(toCsv(trip, [exp("2027-05-25", 10, { amount: 12.5 })], () => "Repas").split("\n")[1]).toContain(";12,5;MGA;10,00;");
   });
 });

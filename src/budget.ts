@@ -58,9 +58,11 @@ export function summarize(trip: Trip, expenses: Expense[], today: string): Summa
   const byCategory: Partial<Record<CategoryId, number>> = {};
   let spent = 0;
   let cash = 0;
+  let onTheRoad = 0; // dépensé pendant le voyage, jusqu'à aujourd'hui
   let card = 0;
   for (const e of expenses) {
     spent += e.amountHome;
+    if (e.date >= trip.startDate && e.date <= trip.endDate && e.date <= today) onTheRoad += e.amountHome;
     byDay[e.date] = (byDay[e.date] ?? 0) + e.amountHome;
     byCategory[e.category] = (byCategory[e.category] ?? 0) + e.amountHome;
     if (e.payment === "cash") cash += e.amountHome;
@@ -77,7 +79,7 @@ export function summarize(trip: Trip, expenses: Expense[], today: string): Summa
       phase, days, dayNumber: null, daysLeft: phase === "before" ? days : 0, spent, remaining, dailyPlanned, todaySpent,
       todayAllowance: null, todayLeft: null,
       perDayFromNow: phase === "before" ? remaining / days : null,
-      averagePerDay: elapsed ? spent / elapsed : null,
+      averagePerDay: elapsed ? onTheRoad / elapsed : null,
       projectedTotal: phase === "after" ? spent : null,
       byDay, byCategory, cash, card,
     };
@@ -87,28 +89,30 @@ export function summarize(trip: Trip, expenses: Expense[], today: string): Summa
   const daysLeft = days - dayNumber + 1;
   const spentBeforeToday = spent - todaySpent;
   const todayAllowance = (trip.budgetTotal - spentBeforeToday) / daysLeft;
-  const averagePerDay = spent / dayNumber;
+  const averagePerDay = onTheRoad / dayNumber;
   return {
     phase, days, dayNumber, daysLeft, spent, remaining, dailyPlanned, todaySpent,
     todayAllowance,
     todayLeft: todayAllowance - todaySpent,
     perDayFromNow: daysLeft > 1 ? remaining / (daysLeft - 1) : null,
     averagePerDay,
-    // Projection : au rythme moyen observé depuis le début du voyage.
-    projectedTotal: averagePerDay * days,
+    // Projection : ce qui est payé avant le départ ou d'avance compte une fois, le reste suit
+    // le rythme moyen observé depuis le début du voyage.
+    projectedTotal: spent - onTheRoad + averagePerDay * days,
     byDay, byCategory, cash, card,
   };
 }
 
-/** Lignes CSV : Excel attend « ; » en français et « , » en anglais. */
+/** Lignes CSV : Excel attend « ; » et la virgule décimale en français, « , » et le point en anglais. */
 export function toCsv(trip: Trip, expenses: Expense[], categoryLabel: (c: CategoryId) => string): string {
   const sep = t(";", ",");
   const head = t(["date", "catégorie", "note", "montant", "devise", `montant_${trip.homeCurrency}`, "paiement"], ["date", "category", "note", "amount", "currency", `amount_${trip.homeCurrency}`, "payment"]);
-  const esc = (v: string) => (/[;,"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+  const number = (v: string) => t(v.replace(".", ","), v);
+  const esc = (v: string) => (v.includes(sep) || /["\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
   const rows = [...expenses]
     .sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)
     .map((e) =>
-      [e.date, categoryLabel(e.category), e.note, String(e.amount), e.currency, e.amountHome.toFixed(2), e.payment === "cash" ? t("espèces", "cash") : t("carte", "card")].map(esc).join(sep),
+      [e.date, categoryLabel(e.category), e.note, number(String(e.amount)), e.currency, number(e.amountHome.toFixed(2)), e.payment === "cash" ? t("espèces", "cash") : t("carte", "card")].map(esc).join(sep),
     );
   return [head.join(sep), ...rows].join("\n");
 }
